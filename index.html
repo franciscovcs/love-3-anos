@@ -19,6 +19,7 @@
 
     *{ box-sizing: border-box; }
     html, body { height: 100%; }
+
     body{
       margin:0;
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
@@ -108,6 +109,8 @@
       padding: clamp(16px, 3vw, 22px);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
+
+      /* Começa oculto */
       display: none;
       opacity: 0;
       transform: translateY(10px) scale(0.99);
@@ -184,32 +187,25 @@
       box-shadow: 0 8px 18px rgba(31,36,48,0.10);
       transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
       -webkit-tap-highlight-color: transparent;
+      outline: none;
     }
     .back-btn:hover,
     .back-btn:focus-visible{
       transform: translateY(-1px);
       box-shadow: 0 12px 26px rgba(31,36,48,0.14);
-      outline: none;
     }
     .back-btn:active{
       transform: translateY(0);
       box-shadow: 0 8px 18px rgba(31,36,48,0.10);
     }
 
-    /* State transitions */
-    .hidden{
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.98);
-    }
-
+    /* Heart transition */
     .top-shift{
       transform: translateY(-22px) scale(0.92);
       opacity: 0;
       pointer-events: none;
     }
 
-    /* Small screens spacing */
     @media (max-width: 420px){
       .msg{ margin-bottom: 12px; }
       .hint{ font-size: 0.9rem; }
@@ -257,46 +253,44 @@
       const foto      = document.getElementById("foto");
       const fallback  = document.getElementById("fallback");
 
-      // Ensure initial state: only heart visible
+      // Estado inicial: só coração visível
       card.classList.remove("show");
       card.style.display = "none";
 
       function showCard() {
-        // Smoothly hide heart area (scale up feel) then show card
+        // Anima sumindo o coração
         heartArea.classList.add("top-shift");
 
-        // After a short beat, reveal card with animation
+        // Depois mostra o card (IMPORTANTE: liberar display antes do show)
         window.setTimeout(() => {
           heartArea.style.display = "none";
-          card.classList.add("show");
+          card.style.display = "block";     // <- CORREÇÃO PRINCIPAL
+          card.classList.add("show");       // <- aplica fade-in
         }, 210);
       }
 
       function showHeart() {
-        // Hide card
+        // Esconde o card
         card.classList.remove("show");
         card.style.display = "none";
 
-        // Reset heart
+        // Volta o coração
         heartArea.style.display = "grid";
-        // Force reflow so transition applies when removing class
-        void heartArea.offsetWidth;
+        void heartArea.offsetWidth; // reflow p/ transição
         heartArea.classList.remove("top-shift");
 
-        // Accessibility: focus back on heart button
         window.setTimeout(() => heartBtn.focus(), 50);
       }
 
       heartBtn.addEventListener("click", showCard);
       backBtn.addEventListener("click", showHeart);
 
-      // Image fallback if file doesn't exist locally
+      // Se a imagem não existir, mostra mensagem
       foto.addEventListener("error", () => {
         fallback.classList.add("show");
       });
 
-      // Keyboard: Enter/Space already handled by button semantics.
-      // Optional: ESC to go back
+      // ESC volta (opcional)
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && card.classList.contains("show")) {
           showHeart();
@@ -306,3 +300,4 @@
   </script>
 </body>
 </html>
+
