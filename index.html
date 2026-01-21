@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3 anos de love</title>
+  <style>
+    :root{
+      --bg1:#ffffff;
+      --bg2:#fff6fb;
+      --text:#1f2430;
+      --muted:#5b6472;
+      --pink:#ff4fa3;
+      --shadow: 0 14px 35px rgba(31, 36, 48, 0.12);
+      --shadow-strong: 0 18px 45px rgba(31, 36, 48, 0.18);
+      --radius: 22px;
+      --maxw: 720px;
+    }
+
+    *{ box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 20% 10%, var(--bg2), var(--bg1) 60%);
+    }
+
+    .wrap{
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .stage{
+      width: 100%;
+      max-width: var(--maxw);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    /* Heart button */
+    .heart-btn{
+      appearance: none;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+      transition: transform 220ms ease, filter 220ms ease, opacity 220ms ease;
+    }
+
+    .heart{
+      width: clamp(92px, 12vw, 130px);
+      height: clamp(92px, 12vw, 130px);
+      position: relative;
+      transform: rotate(-45deg);
+      background: var(--pink);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
+    .heart::before,
+    .heart::after{
+      content:"";
+      position:absolute;
+      width: 100%;
+      height: 100%;
+      background: var(--pink);
+      border-radius: 50%;
+      box-shadow: inherit;
+    }
+    .heart::before{ top: -50%; left: 0; }
+    .heart::after{ left: 50%; top: 0; }
+
+    .heart-btn:hover .heart,
+    .heart-btn:focus-visible .heart{
+      transform: rotate(-45deg) scale(1.06);
+      box-shadow: var(--shadow-strong);
+    }
+
+    .heart-btn:active .heart{
+      transform: rotate(-45deg) scale(0.98);
+      box-shadow: var(--shadow);
+    }
+
+    .hint{
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      letter-spacing: 0.2px;
+    }
+
+    /* Card */
+    .card{
+      width: 100%;
+      max-width: min(640px, 92vw);
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(31,36,48,0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(16px, 3vw, 22px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.99);
+    }
+
+    .card.show{
+      display: block;
+      animation: fadeInUp 380ms ease forwards;
+    }
+
+    @keyframes fadeInUp{
+      from{
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to{
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .msg{
+      text-align: center;
+      font-weight: 650;
+      font-size: clamp(1.05rem, 2.3vw, 1.35rem);
+      line-height: 1.25;
+      margin: 4px 6px 14px;
+      letter-spacing: 0.2px;
+    }
+
+    .img-wrap{
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(31, 36, 48, 0.14);
+      background: #ffffff;
+    }
+
+    img{
+      display:block;
+      width: 100%;
+      height: auto;
+      max-height: 70vh;
+      object-fit: cover;
+    }
+
+    .fallback{
+      display: none;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.35;
+      background: linear-gradient(180deg, rgba(255,79,163,0.10), rgba(255,255,255,0.0));
+    }
+    .fallback.show{ display:block; }
+
+    .actions{
+      display:flex;
+      justify-content:center;
+      margin-top: 14px;
+    }
+
+    .back-btn{
+      appearance:none;
+      border: 1px solid rgba(31,36,48,0.12);
+      background: rgba(255,255,255,0.9);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor:pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 18px rgba(31,36,48,0.10);
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .back-btn:hover,
+    .back-btn:focus-visible{
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(31,36,48,0.14);
+      outline: none;
+    }
+    .back-btn:active{
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(31,36,48,0.10);
+    }
+
+    /* State transitions */
+    .hidden{
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.98);
+    }
+
+    .top-shift{
+      transform: translateY(-22px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Small screens spacing */
+    @media (max-width: 420px){
+      .msg{ margin-bottom: 12px; }
+      .hint{ font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="stage" aria-live="polite">
+      <!-- Heart -->
+      <div id="heartArea" style="display:grid; place-items:center;">
+        <button id="heartBtn" class="heart-btn" aria-label="Abrir surpresa">
+          <span class="heart" aria-hidden="true"></span>
+        </button>
+        <div class="hint" aria-hidden="true">toque no coração</div>
+      </div>
+
+      <!-- Card -->
+      <article id="card" class="card" role="region" aria-label="Mensagem e foto">
+        <div class="msg">é isso mesmo q voce leu, 3 anos de love bb, 20/01 XOXO</div>
+
+        <div class="img-wrap">
+          <img id="foto" src="foto.jpg" alt="Foto" />
+          <div id="fallback" class="fallback">
+            Não encontrei <strong>foto.jpg</strong> no mesmo diretório deste arquivo.<br />
+            Salve uma imagem com esse nome ao lado do <strong>index.html</strong> e recarregue a página.
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="backBtn" class="back-btn" type="button" aria-label="Voltar">
+            Voltar
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const heartArea = document.getElementById("heartArea");
+      const heartBtn  = document.getElementById("heartBtn");
+      const card      = document.getElementById("card");
+      const backBtn   = document.getElementById("backBtn");
+      const foto      = document.getElementById("foto");
+      const fallback  = document.getElementById("fallback");
+
+      // Ensure initial state: only heart visible
+      card.classList.remove("show");
+      card.style.display = "none";
+
+      function showCard() {
+        // Smoothly hide heart area (scale up feel) then show card
+        heartArea.classList.add("top-shift");
+
+        // After a short beat, reveal card with animation
+        window.setTimeout(() => {
+          heartArea.style.display = "none";
+          card.classList.add("show");
+        }, 210);
+      }
+
+      function showHeart() {
+        // Hide card
+        card.classList.remove("show");
+        card.style.display = "none";
+
+        // Reset heart
+        heartArea.style.display = "grid";
+        // Force reflow so transition applies when removing class
+        void heartArea.offsetWidth;
+        heartArea.classList.remove("top-shift");
+
+        // Accessibility: focus back on heart button
+        window.setTimeout(() => heartBtn.focus(), 50);
+      }
+
+      heartBtn.addEventListener("click", showCard);
+      backBtn.addEventListener("click", showHeart);
+
+      // Image fallback if file doesn't exist locally
+      foto.addEventListener("error", () => {
+        fallback.classList.add("show");
+      });
+
+      // Keyboard: Enter/Space already handled by button semantics.
+      // Optional: ESC to go back
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && card.classList.contains("show")) {
+          showHeart();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
